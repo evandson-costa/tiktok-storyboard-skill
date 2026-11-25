@@ -1,0 +1,164 @@
+{
+  "source": "test_videos/zoom_pan.mp4",
+  "output_dir": "test_results\\zoom_pan",
+  "video_file": "test_results\\zoom_pan\\video.mp4",
+  "fps": 25.0,
+  "total_frames": 250,
+  "duration": 10.0,
+  "anchor_count": 1,
+  "tipo_provavel": "geracao_unica",
+  "grade_files": [
+    "frames\\grade_01.jpg",
+    "frames\\grade_02.jpg"
+  ],
+  "audio_classification": {
+    "has_speech": false,
+    "has_music": false,
+    "has_ambient": false,
+    "speech_segments": [],
+    "non_speech_intervals": []
+  },
+  "metadata": {
+    "title": "zoom_pan"
+  },
+  "transcription": null,
+  "shots": [
+    {
+      "start": 0.0,
+      "end": 10.0,
+      "entrada": "inicio",
+      "cut_score": 0.0,
+      "index": 1,
+      "frames": {
+        "anchor": "frames\\cena_01_anchor.jpg",
+        "mid": "frames\\cena_01_mid.jpg",
+        "end": "frames\\cena_01_end.jpg"
+      },
+      "keyframes": [
+        {
+          "time": 0.0,
+          "file": "frames\\cena_01_t0_0.jpg"
+        },
+        {
+          "time": 1.5,
+          "file": "frames\\cena_01_t1_5.jpg"
+        },
+        {
+          "time": 3.0,
+          "file": "frames\\cena_01_t3_0.jpg"
+        },
+        {
+          "time": 4.4,
+          "file": "frames\\cena_01_t4_4.jpg"
+        },
+        {
+          "time": 5.9,
+          "file": "frames\\cena_01_t5_9.jpg"
+        },
+        {
+          "time": 7.4,
+          "file": "frames\\cena_01_t7_4.jpg"
+        },
+        {
+          "time": 8.9,
+          "file": "frames\\cena_01_t8_9.jpg"
+        }
+      ],
+      "anchor_time": 0.0,
+      "duration": 10.0,
+      "motion_score": 0.0,
+      "motion_curve": [
+        {
+          "t": 0.0,
+          "motion": 0.0
+        },
+        {
+          "t": 1.0,
+          "motion": 0.0
+        },
+        {
+          "t": 2.0,
+          "motion": 0.0
+        },
+        {
+          "t": 3.0,
+          "motion": 0.0
+        },
+        {
+          "t": 4.0,
+          "motion": 0.0
+        },
+        {
+          "t": 5.0,
+          "motion": 0.0
+        },
+        {
+          "t": 6.0,
+          "motion": 0.0
+        },
+        {
+          "t": 7.0,
+          "motion": 0.0
+        },
+        {
+          "t": 8.0,
+          "motion": 0.0
+        },
+        {
+          "t": 9.0,
+          "motion": 0.0
+        }
+      ],
+      "motion_peaks": [],
+      "speech": "",
+      "camera_movement": [
+        {
+          "t": 0.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 1.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 2.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 3.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 4.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 5.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 6.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 7.0,
+          "type": "static",
+          "magnitude": 0.0
+        },
+        {
+          "t": 8.0,
+          "type": "static",
+          "magnitude": 0.0
+        }
+      ],
+      "camera_summary": "static"
+    }
+  ]
+}
