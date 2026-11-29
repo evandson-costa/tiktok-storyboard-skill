@@ -1,8 +1,14 @@
 # storyboards gerados (vídeos, frames, análises)
 tiktok_storyboards/
 
+# vídeos prontos para publicação (binários grandes)
+videos_prontos/
+
 # vídeos de teste (binários grandes)
 test_videos/
+
+# ComfyUI — instalação local com modelos grandes (GBs)
+ComfyUI/
 
 # configurações locais do Claude Code
 .claude/
@@ -25,3 +31,4 @@ test_results/**/audio.wav
 .DS_Store
 Thumbs.db
 *.tmp
+*.log

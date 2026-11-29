@@ -1,0 +1,20 @@
+node_modules/
+out/
+.env
+*.mp4
+*.mp3
+*.log
+
+# assets gerados automaticamente
+public/*.mp3
+public/*.json
+public/*.tsx
+
+# cache / build
+__pycache__/
+*.pyc
+.remotion/
+
+# previews e frames de teste
+*.png
+!public/images/*.png

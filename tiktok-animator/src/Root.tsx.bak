@@ -1,0 +1,29 @@
+import React from "react";
+import { Composition } from "remotion";
+import { TesteCena } from "./videos/TesteCena/TesteCena";
+import { Hipertimesia } from "./videos/Hipertimesia/Hipertimesia";
+
+// Composições disponíveis
+// Formato TikTok: 576x1024, 60fps
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="TesteCena"
+        component={TesteCena}
+        durationInFrames={300}
+        fps={60}
+        width={576}
+        height={1024}
+      />
+      <Composition
+        id="Hipertimesia"
+        component={Hipertimesia}
+        durationInFrames={5780}
+        fps={60}
+        width={576}
+        height={1024}
+      />
+    </>
+  );
+};

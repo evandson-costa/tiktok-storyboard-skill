@@ -1,0 +1,49 @@
+{
+  "titulo": "OArquivoMorto",
+  "audio_file": "oarquivomorto.mp3",
+  "fps": 60,
+  "cenas": [
+    {
+      "tipo": "Quarto",
+      "funcao": "gancho",
+      "duracao_s": 8.0,
+      "ze_animation": "surprised",
+      "fala": "Lembrar de tudo parece incrível. Mas o Zé passava as noites revivendo cada briga, cada falha, cada momento de vergonha com data, hora e emoção completa."
+    },
+    {
+      "tipo": "SalaDeAula",
+      "funcao": "problema",
+      "duracao_s": 10.0,
+      "ze_animation": "thinking",
+      "fala": "O problema não era a memória em si. Era que o cérebro não conseguia distinguir o passado do presente. Uma conversa de 2015 ativava a amígdala como se estivesse acontecendo agora."
+    },
+    {
+      "tipo": "Neuronio",
+      "funcao": "conceito",
+      "duracao_s": 10.0,
+      "ze_animation": "idle",
+      "fala": "A neurociência chama isso de memória emocional episódica. Quando o hipocampo grava um evento com carga alta, a amígdala fica de sentinela. Qualquer gatilho, ela dispara de novo."
+    },
+    {
+      "tipo": "Quarto",
+      "funcao": "tecnica",
+      "duracao_s": 15.0,
+      "ze_animation": "pointing",
+      "fala": "A virada foi uma técnica chamada nomeação emocional. Quando a memória ruim aparece, você não suprime. Você diz: isso é vergonha. Isso é raiva. Aconteceu em 2017, acabou. O rótulo ativa o córtex pré-frontal e desliga a amígdala. Em segundos."
+    },
+    {
+      "tipo": "SalaDeReunioes",
+      "funcao": "virada",
+      "duracao_s": 12.0,
+      "ze_animation": "thinking",
+      "fala": "Zé testou na reunião mais difícil da carreira. A memória do confronto anterior apareceu. Ele rotulou: raiva, 2023, arquivada. Usou só os fatos. Nenhuma emoção no meio."
+    },
+    {
+      "tipo": "Quarto",
+      "funcao": "payoff",
+      "duracao_s": 8.0,
+      "ze_animation": "idle",
+      "fala": "Ele não apagou nada. Só aprendeu onde guardar. A memória perfeita deixou de ser uma maldição e virou o maior ativo que ele tem. Parte 3 em breve — segue para não perder."
+    }
+  ]
+}
