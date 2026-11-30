@@ -1,0 +1,120 @@
+{
+  "words": [
+    {
+      "word": "O",
+      "start": 0.0,
+      "end": 0.22
+    },
+    {
+      "word": "seu",
+      "start": 0.22,
+      "end": 0.46
+    },
+    {
+      "word": "cérebro",
+      "start": 0.46,
+      "end": 1.16
+    },
+    {
+      "word": "toma",
+      "start": 1.16,
+      "end": 1.5
+    },
+    {
+      "word": "decisões",
+      "start": 1.5,
+      "end": 2.34
+    },
+    {
+      "word": "antes",
+      "start": 2.34,
+      "end": 2.76
+    },
+    {
+      "word": "de",
+      "start": 2.76,
+      "end": 3.0
+    },
+    {
+      "word": "você",
+      "start": 3.0,
+      "end": 3.34
+    },
+    {
+      "word": "perceber.",
+      "start": 3.34,
+      "end": 4.02
+    },
+    {
+      "word": "Os",
+      "start": 4.76,
+      "end": 4.96
+    },
+    {
+      "word": "neurotransmissores",
+      "start": 4.96,
+      "end": 6.24
+    },
+    {
+      "word": "ativam",
+      "start": 6.24,
+      "end": 7.0
+    },
+    {
+      "word": "padrões",
+      "start": 7.0,
+      "end": 7.7
+    },
+    {
+      "word": "sem",
+      "start": 7.7,
+      "end": 8.0
+    },
+    {
+      "word": "que",
+      "start": 8.0,
+      "end": 8.2
+    },
+    {
+      "word": "a",
+      "start": 8.2,
+      "end": 8.3
+    },
+    {
+      "word": "consciência",
+      "start": 8.3,
+      "end": 9.08
+    },
+    {
+      "word": "intervenha.",
+      "start": 9.08,
+      "end": 10.1
+    },
+    {
+      "word": "Mas",
+      "start": 10.46,
+      "end": 10.82
+    },
+    {
+      "word": "você",
+      "start": 10.82,
+      "end": 11.22
+    },
+    {
+      "word": "pode",
+      "start": 11.22,
+      "end": 11.62
+    },
+    {
+      "word": "reprogramar",
+      "start": 11.62,
+      "end": 12.64
+    },
+    {
+      "word": "isso.",
+      "start": 12.64,
+      "end": 13.08
+    }
+  ],
+  "text": "O seu cérebro toma decisões antes de você perceber. Os neurotransmissores ativam padrões sem que a consciência intervenha. Mas você pode reprogramar isso."
+}

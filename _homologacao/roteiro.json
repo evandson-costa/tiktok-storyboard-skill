@@ -1,0 +1,28 @@
+{
+  "titulo": "HomologacaoV1",
+  "audio_file": "homologacaov1.mp3",
+  "fps": 60,
+  "cenas": [
+    {
+      "tipo": "Quarto",
+      "funcao": "gancho",
+      "duracao_s": 6.0,
+      "ze_animation": "surprised",
+      "fala": "O seu cérebro toma decisões antes de você perceber."
+    },
+    {
+      "tipo": "SalaDeAula",
+      "funcao": "desenvolvimento",
+      "duracao_s": 7.0,
+      "ze_animation": "thinking",
+      "fala": "Os neurotransmissores ativam padrões sem que a consciência intervenha."
+    },
+    {
+      "tipo": "Neuronio",
+      "funcao": "virada",
+      "duracao_s": 6.0,
+      "ze_animation": "nodding",
+      "fala": "Mas você pode reprogramar isso."
+    }
+  ]
+}
