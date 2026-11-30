@@ -1,194 +1,74 @@
 ---
-name: tiktok-storyboard
-description: Mapeia um vídeo de IA do TikTok para ser modelado. Use sempre que o usuário colar um link do TikTok (tiktok.com, vm.tiktok.com, vt.tiktok.com) ou um arquivo de vídeo e pedir storyboard, imagens âncora, cenas, decupagem, transcrição, "mapear", "modelar" ou "engenharia reversa" do vídeo. Baixa o vídeo, detecta cada corte (cada cena = uma imagem âncora animada via image-to-video), extrai as imagens âncora, transcreve a fala com timestamps e entrega storyboard + contexto completo + prompts para recriar cada cena.
+name: video-ze
+description: Transforma um vídeo de referência já analisado em ideias ranqueadas, roteiro e vídeo do Zé (Remotion) validado, com capa e texto de publicação. Use após a skill tiktok-storyboard ou quando o usuário pedir ideias, roteiro, render ou correção de um vídeo do Zé.
 ---
 
-# TikTok → Storyboard de imagens âncora
+# Vídeo do Zé — roteiro → MP4 validado
 
-Existem dois tipos principais de vídeo de IA no TikTok:
+Responda em português do Brasil. Toda a produção passa por `pipeline.py`; não escreva nem edite `.tsx` por vídeo.
 
-- **TIPO A — MULTI-ÂNCORA**: vários cortes; cada cena é uma imagem animada (image-to-video). A edição é por corte.
-- **TIPO B — GERAÇÃO ÚNICA** (`geracao_unica`): um plano contínuo de 5–15 s gerado de uma vez (Sora, Veo, Kling…). A "edição" é movimento de câmera (POV, tremida, zoom, pan), não corte. Muitas vezes simula câmera de fã.
+## Regras
+- Um vídeo = uma pasta `videos/<slug>/` com `roteiro.json`, `narracao/`, `render/`, `capa.png`, `publicacao.md` e `estado.json`.
+- Se um requisito falhar, corrija o componente ou o `config/video.json`, nunca só o vídeo, e rode a validação de novo. Após 2 tentativas sem sucesso, pare e mostre o relatório.
+- Pare e pergunte (AskUserQuestion) em: escolha do roteiro, dúvida sobre fala ou cena, gasto com serviço pago e falha persistente de validação.
+- Não inicie o ComfyUI, a menos que falte um fundo. Feche-o antes do render.
 
-Outros subtipos possíveis:
-- `multi_shot_gerado`: uma geração longa com múltiplas ações, sem corte duro.
-- `first_last_frame`: image-to-video com first+last frame diferentes (fim estável e distinto da âncora).
-- `real_mais_ia`: clipe real com personagem/elemento inserido por IA.
+## Fluxo completo
+Link de referência → `tiktok-storyboard` (análise + métricas) → ideias ranqueadas → você escolhe → roteiro → produção (esta skill).
 
-Responda sempre em português do Brasil.
+## 1. Ideias a partir da referência
+1. Leia `tiktok_storyboards/<id>/notes.json`, `metricas.json` e `perfil.json`.
+2. Pesquisa breve (até ~5 buscas): o tema no TikTok e no YouTube Shorts, com link de cada fonte. Não invente números.
+3. Apresente 3-5 ideias para o Zé, ranqueadas com nota por critério:
+   - **Demanda comprovada:** o tema foi outlier no perfil de referência (views vs. mediana) ou aparece nas buscas;
+   - **Encaixe no canal** (memória, cérebro, comportamento);
+   - **Viabilidade** com as cenas disponíveis;
+   - **Ângulo próprio:** o que o Zé traz de diferente.
+   Para cada uma: gancho, por que deve performar (evidência), e a nota de confiança (alta, média, baixa).
+4. Use da referência só o formato (gancho, ritmo, estrutura). Não reaproveite fala, imagem ou áudio dele.
+5. Pare e pergunte qual ideia seguir.
 
----
-
-## 1. Preparar o ambiente (só se faltar algo)
-
-```bash
-python3 -c "import cv2, faster_whisper, PIL, numpy" 2>/dev/null || pip install -q yt-dlp faster-whisper opencv-python-headless pillow numpy
-which ffmpeg yt-dlp
-```
-
-Se faltar ffmpeg: `apt-get install -y ffmpeg` (Linux) ou `brew install ffmpeg` (macOS).
-Mantenha o yt-dlp atualizado (`pip install -U yt-dlp`): o TikTok muda com frequência.
-
----
-
-## 2. Rodar a análise
-
-`SKILL_DIR` é a pasta onde este SKILL.md está.
-
-```bash
-python3 "$SKILL_DIR/scripts/analyze.py" "<LINK_DO_TIKTOK>" --out ./tiktok_storyboards
-```
-
-Opções úteis:
-- `--threshold 0.35` — sensibilidade do corte (menor = mais cortes; use 0.25 se faltar corte, 0.45 se sobrar)
-- `--min-shot 0.4` — duração mínima de uma cena em segundos
-- `--model small` — modelo Whisper (`medium` ou `large-v3` = mais precisão, mais lento)
-- `--lang pt` — força o idioma (padrão: detecção automática)
-
-Saída em `./tiktok_storyboards/<id_do_video>/`:
-`video.mp4`, `analysis.json`, `storyboard.jpg`, `frames/cena_NN_{anchor,mid,end}.jpg`,
-`frames/cena_NN_tT_T.jpg` (keyframes a cada ~1.5s), `frames/grade_NN.jpg` (grades de verificação),
-`transcricao.txt`, `transcricao_timestamps.txt`, `transcricao.srt`.
-
-Se o download falhar: atualize o yt-dlp e tente de novo; se o link for curto (vm./vt.), ele é
-resolvido automaticamente. Se a rede bloquear o TikTok, peça ao usuário o arquivo .mp4 e passe o
-caminho local no lugar do link.
-
-Se a transcrição falhar por não conseguir baixar o modelo Whisper, diga isso claramente e, se o
-vídeo tiver legenda na tela, transcreva a partir dos frames (marcando que veio da legenda).
-Nunca invente a fala.
-
----
-
-## 3. Validar os cortes com os próprios olhos (obrigatório)
-
-O detector é automático; confirme antes de entregar:
-
-1. Abra **TODAS as grades de verificação** `frames/grade_NN.jpg` (Read cada uma). Elas mostram 1
-   frame a cada 0.25s (ou 0.5s para vídeos >20s), com timestamp gravado em cada frame.
-2. Abra `storyboard.jpg` para ver todas as âncoras lado a lado.
-3. Abra cada `frames/cena_NN_anchor.jpg` e o respectivo `cena_NN_end.jpg`.
-4. **Critérios obrigatórios ao analisar as grades:**
-   - **Zoom/pan/tremida contínua NÃO conta como corte** — se o conteúdo permanece o mesmo (mesmo
-     sujeito, mesmo cenário) mas se move, é a mesma âncora.
-   - **Flash branco/preto no meio NÃO conta como corte** — verifique se o conteúdo antes e depois
-     do flash é similar. Se sim, é o mesmo shot.
-   - Corte real = mudança abrupta de sujeito, cenário ou composição (antes e depois claramente
-     diferentes), não só movimento ou brilho.
-5. **Corte falso:** se a âncora da cena N é a mesma imagem-base do fim da cena N-1 (mesmo
-   personagem, mesmo cenário, mesmo enquadramento, só que em movimento), é a mesma âncora →
-   coloque N em `remove_cenas` no notes.json.
-6. **Corte perdido:** se `mid` ou `end` de uma cena mostra uma imagem claramente diferente da
-   âncora (outro cenário/enquadramento, não só movimento), rode de novo com `--threshold` menor.
-7. Atenção: algumas cenas são feitas com *first+last frame* (duas imagens). Se o `end` for uma
-   composição nova e estável, mencione isso na cena ("provável last frame diferente").
-
----
-
-## 4. Classificar o tipo do vídeo (obrigatório após validação)
-
-Após analisar as grades e os frames, classifique o vídeo como um dos tipos abaixo e justifique
-com timestamps e evidências:
-
-| Tipo | Critério |
-|------|----------|
-| `multi_ancora` | Vários cortes duros; cada cena tem sujeito/cenário distinto |
-| `geracao_unica` | 1 plano contínuo ≤20s; movimento de câmera, sem corte duro |
-| `multi_shot_gerado` | 1 geração longa; múltiplas ações sem corte duro |
-| `first_last_frame` | I2V com first+last frame; fim estável e diferente da âncora |
-| `real_mais_ia` | Clipe real com personagem/elemento inserido por IA |
-
-Registre o tipo em `notes.json` → campo `"tipo_video"` e a justificativa em `"tipo_justificativa"`.
-
----
-
-## 5. Escrever o mapeamento (`notes.json`)
-
-Olhe cada âncora e escreva `<pasta>/notes.json`:
+## 2. Roteiro
+1. Escreva o roteiro da ideia escolhida com gancho ≥ 4/5 no checklist (2s, loop aberto, emoção, especificidade, fala natural).
+2. Mostre a fala completa e as cenas. Pare para aprovação.
+3. Grave `roteiro.json` e valide: `python pipeline.py videos/<slug> --etapa roteiro`.
 
 ```json
 {
-  "tipo_video": "multi_ancora",
-  "tipo_justificativa": "5 cortes duros detectados nas grades a 00.25s, 03.00s, 06.50s, 09.00s, 12.75s",
-  "contexto": {
-    "resumo": "do que o vídeo trata, em 2-3 frases",
-    "nicho": "nicho / tema / público",
-    "gancho": "o que acontece nos primeiros 1-3s e por que prende",
-    "estrutura": "arco narrativo cena a cena (ex.: gancho → problema → virada → payoff → CTA)",
-    "estilo_visual": "estética, paleta, iluminação, lente, realismo vs. ilustração, provável ferramenta",
-    "personagens": "personagens recorrentes e como a consistência é mantida",
-    "audio": "narração (voz humana/TTS, tom, ritmo), música, efeitos",
-    "ritmo": "nº de cenas, duração média, tipo de transição, legendas",
-    "cta": "chamada para ação, se houver",
-    "por_que_funciona": "gatilhos de retenção e engajamento",
-    "como_modelar": "receita objetiva para replicar o formato com outro tema"
-  },
-  "remove_cenas": [],
-  "beats": [
-    {
-      "inicio": "0.0",
-      "fim": "2.5",
-      "acao": "personagem aparece e olha para câmera",
-      "camera": "zoom_in lento",
-      "audio": "música começa, sem fala"
-    }
+  "titulo": "O Arquivo Morto",
+  "slug": "o-arquivo-morto",
+  "parte": 2,
+  "voz": {"provedor": "elevenlabs", "id": "mateus"},
+  "cenas": [
+    {"tipo": "Quarto", "ze": "surprised", "fala": "Lembrar de tudo parece incrível."},
+    {"tipo": "SalaDeAula", "ze": "thinking", "fala": "Mas o Zé passava as noites revivendo cada briga."}
   ],
-  "ficha_personagem": {
-    "nome": "nome ou apelido do personagem",
-    "descricao_base": "aparência, roupa, expressão habitual, contexto",
-    "descricao_prompt_en": "woman, early 30s, long dark hair, wearing a red hoodie..."
-  },
-  "como_modelar": {
-    "formula": [
-      "Passo 1: gere a imagem âncora com o sujeito olhando para a câmera",
-      "Passo 2: aplique I2V com push-in lento",
-      "Passo 3: corte seco para nova cena"
-    ],
-    "variacoes": [
-      "Trocar o ambiente para escritório",
-      "Mudar o tom do áudio para mais energético",
-      "Adicionar legenda cinética no gancho"
-    ]
-  },
-  "cenas": {
-    "1": {
-      "titulo": "nome curto da cena",
-      "funcao": "gancho | contexto | desenvolvimento | virada | payoff | CTA",
-      "imagem": "descrição detalhada da imagem âncora: sujeito, ação, cenário, composição, ângulo, lente, luz, cores, estilo",
-      "animacao": "o que a IA animou: movimento de câmera (push-in, pan, orbit...), ação do sujeito, elementos que se movem",
-      "texto_na_tela": "texto/legenda visível, exatamente como aparece (ou vazio)",
-      "prompt_imagem_longo": "Detailed English prompt: subject (appearance, clothing, expression, body language), action/pose, setting (environment, props, background), composition/framing (rule of thirds, centered, etc.), camera angle/lens (eye-level, low-angle, 85mm portrait, etc.), lighting (golden hour, soft box, rim light, etc.), color palette (warm tones, desaturated, etc.), style/realism (photorealistic, cinematic, 8K, etc.), texture/grain, aspect ratio 9:16",
-      "prompt_imagem_curto": "Short English prompt under 100 words for quick generation",
-      "prompt_video": "English image-to-video prompt to animate this anchor frame",
-      "prompt_video_completo": "Full I2V prompt for tipo B: camera movement, sequence of actions, pacing, duration, suggested audio, what must NOT change"
-    }
-  }
+  "destaques": ["hipertimesia"],
+  "card_final": {"titulo": "PARTE 3", "subtitulo": "O dia que a memória do Zé salvou alguém além dele"},
+  "capa": {"linha1": "O ARQUIVO", "linha2": "MORTO", "datas": ["2015", "2017", "2023"]}
 }
 ```
 
-**Para TIPO B (`geracao_unica`)**: preencha `beats` com os momentos de ação do vídeo (use
-`motion_peaks` e `camera_movement` do `analysis.json` como referência). Em vez de tabela de cenas,
-apresente os beats na entrega final.
+A duração das cenas vem da fala: cada cena dura do início da sua primeira palavra ao início da próxima cena. Não há `duracao_s`.
 
-As chaves de `cenas` usam o número original da cena (o do nome do arquivo).
+## 3. Narração
+`python pipeline.py videos/<slug> --etapa narracao`
 
----
+Gera o áudio pelo provedor, corta pausas acima de 0,3s, normaliza em -14 LUFS, retranscreve e grava `narracao/timestamps.json` em segundos. Provedor pago: informe o custo e peça aprovação antes.
 
-## 6. Gerar e entregar
+## 4. Prévia
+`python pipeline.py videos/<slug> --etapa previa`
 
-```bash
-python3 "$SKILL_DIR/scripts/build_report.py" ./tiktok_storyboards/<id_do_video>
-```
+Renderiza stills do 1º quadro, do meio de cada cena, de uma pausa e do card final em `render/previa.jpg`. Abra com Read e confira legenda x rosto, zoom e card antes do render completo.
 
-Gera `storyboard.html` (autocontido, imagens embutidas em base64, abre em qualquer navegador),
-`storyboard.md` e mantém `storyboard.jpg`.
+## 5. Render e validação
+`python pipeline.py videos/<slug> --etapa render` e depois `--etapa validar`
 
-Na resposta ao usuário:
-1. **Quantas imagens âncora** o vídeo tem (número em destaque), a duração média por cena e o **tipo classificado**.
-2. Envie `storyboard.jpg` e `storyboard.html` (SendUserFile, se disponível; senão informe os caminhos).
-3. **Para TIPO A (multi-âncora):** tabela: cena · tempo · função · fala.
-   **Para TIPO B (geração única):** lista de beats: momento · ação · câmera · áudio.
-4. **Transcrição exata** completa, com timestamps, copiada de `transcricao_timestamps.txt` sem
-   corrigir nem resumir. Palavras que o Whisper claramente errou podem ser sinalizadas com
-   `[?]`, mas não reescritas.
-5. O contexto (resumo, gancho, estrutura, estilo, áudio, como modelar).
+O validador mede só o MP4 e sai com código ≠ 0 se falhar. Mostre o relatório item a item.
+
+## 6. Capa e publicação
+`python pipeline.py videos/<slug> --etapa capa` gera `capa.png` pela composição `CapaZe`, com o mesmo Zé do vídeo.
+Escreva `publicacao.md`: título curto, descrição com pergunta para comentários e 3-5 hashtags do nicho. Marque "conteúdo gerado por IA" se a voz for sintética.
+
+## Retomada
+`estado.json` guarda a última etapa concluída. Rode `python pipeline.py videos/<slug>` sem `--etapa` para continuar de onde parou.
