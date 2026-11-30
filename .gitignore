@@ -1,17 +1,23 @@
-# storyboards gerados (vídeos, frames, análises)
-tiktok_storyboards/
-
-# vídeos prontos para publicação (binários grandes)
-videos_prontos/
-
-# vídeos de teste (binários grandes)
-test_videos/
+# dependências — nunca versionar
+node_modules/
 
 # ComfyUI — instalação local com modelos grandes (GBs)
 ComfyUI/
 
-# configurações locais do Claude Code
-.claude/
+# storyboards gerados (vídeos, frames, análises)
+tiktok_storyboards/
+
+# vídeos e áudios gerados
+videos_prontos/
+test_videos/
+*.mp4
+*.mp3
+*.wav
+*.aac
+
+# imagens geradas/exportadas (não assets do canal)
+*.webp
+# assets_canal/ é exceção — imagens de marca rastreadas intencionalmente
 
 # Python
 __pycache__/
@@ -23,9 +29,12 @@ venv/
 dist/
 build/
 
-# binários gerados nos testes
-test_results/**/video.mp4
-test_results/**/audio.wav
+# resultados de testes (frames, storyboards, análises)
+test_results/
+
+# configurações locais do Claude Code (secrets — não versionar)
+.claude/settings.local.json
+# .claude/skills/ não está ignorado — é código versionado no projeto
 
 # sistema
 .DS_Store
