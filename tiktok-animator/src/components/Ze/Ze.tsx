@@ -188,7 +188,7 @@ function Cabelo() {
 }
 
 // ─── CABEÇA ──────────────────────────────────────────────────────────────────
-function Cabeca({ animation }: { animation: string }) {
+const Cabeca = React.memo(function Cabeca({ animation }: { animation: string }) {
   const surpresa = animation === "surprised";
   return (
     <group>
@@ -224,20 +224,20 @@ function Cabeca({ animation }: { animation: string }) {
       <Boca aberta={surpresa} />
     </group>
   );
-}
+});
 
 // ─── PESCOÇO ─────────────────────────────────────────────────────────────────
-function Pescoco() {
+const Pescoco = React.memo(function Pescoco() {
   return (
     <mesh position={[0, -0.52, 0]}>
       <cylinderGeometry args={[0.150, 0.165, 0.22, 12]} />
       <M c={PELE} />
     </mesh>
   );
-}
+});
 
 // ─── HOODIE ──────────────────────────────────────────────────────────────────
-function Hoodie() {
+const Hoodie = React.memo(function Hoodie() {
   return (
     <group position={[0, -1.15, 0]}>
       {/* Corpo principal */}
@@ -316,10 +316,10 @@ function Hoodie() {
       </group>
     </group>
   );
-}
+});
 
 // ─── PERNAS + TÊNIS ──────────────────────────────────────────────────────────
-function Pernas() {
+const Pernas = React.memo(function Pernas() {
   const tenis = (x: number) => (
     <group position={[x, -0.47, 0.06]}>
       {/* Cabedal */}
@@ -361,7 +361,7 @@ function Pernas() {
       {tenis(0.21)}
     </group>
   );
-}
+});
 
 // ─── EXPORT ──────────────────────────────────────────────────────────────────
 export function Ze({

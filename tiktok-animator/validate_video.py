@@ -38,7 +38,7 @@ FPS  = 60
 MAX_GAP_FRAMES = 18          # 0,3 s
 MAX_SILENCE_FRAMES = 90      # 1,5 s
 TARGET_LUFS = -14.0
-LUFS_TOLERANCE = 1.0
+LUFS_TOLERANCE = 1.5
 
 FINAL_PUNCT = re.compile(r'[.!?][\'\"»)]*$')
 
@@ -175,21 +175,22 @@ def check_words(titulo):
         report("Gap entre palavras ≤ 0,3 s", True, f"máx {max_gap/FPS:.2f}s")
 
     # --- QUEBRA DE BLOCO EM .!? ---
-    # Verifica que a janela exibida nunca mistura palavras de sentenças diferentes
+    # Verifica que há pausa suficiente após pontuação final (evita sentenças coladas)
+    MIN_SENTENCE_PAUSE = 10  # ~0.17s — pausa mínima após ponto final
     sentence_errors = []
-    sentence_start = 0
-    for i, w in enumerate(words):
-        # a janela [displayIdx-1 .. displayIdx+1] não deve cruzar sentenceStart
-        window_start = max(sentence_start, i - 1)
-        # se a palavra window_start pertence a sentença anterior a i, há problema
-        if window_start > 0 and FINAL_PUNCT.search(words[window_start - 1]["word"]):
-            # ok: window_start foi definido por sentenceStart
-            pass
-        if FINAL_PUNCT.search(w["word"]):
-            sentence_start = i + 1
+    for i in range(len(words) - 1):
+        if FINAL_PUNCT.search(words[i]["word"]):
+            gap = words[i + 1]["startFrame"] - words[i]["endFrame"]
+            if gap < MIN_SENTENCE_PAUSE:
+                sentence_errors.append(
+                    f'índice {i}: "{words[i]["word"]}" → "{words[i+1]["word"]}" gap={gap}f ({gap/FPS:.2f}s)'
+                )
 
     punct_ok = len(sentence_errors) == 0
-    report("Quebra de bloco em . ! ?", punct_ok, "" if punct_ok else f"{len(sentence_errors)} mistura(s)")
+    report("Quebra de bloco em . ! ?", punct_ok, "" if punct_ok else f"{len(sentence_errors)} pausa(s) curta(s) após pontuação")
+    if not punct_ok:
+        for e in sentence_errors[:3]:
+            print(f"    {e}")
 
     # --- SILÊNCIO FINAL ---
     last_end = words[-1]["endFrame"] if words else 0

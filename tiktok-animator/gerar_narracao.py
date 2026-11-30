@@ -96,23 +96,18 @@ def normalizar_audio(mp3_path: str):
     tmp1 = mp3_path.replace(".mp3", "_tmp1.mp3")
     tmp2 = mp3_path.replace(".mp3", "_tmp2.mp3")
 
-    # Passo 0: trim de silêncio final
-    r0 = subprocess.run(
-        ["ffmpeg", "-y", "-i", mp3_path,
-         "-af", "silenceremove=stop_periods=-1:stop_duration=1.5:stop_threshold=-40dB",
-         tmp1],
-        capture_output=True, text=True
-    )
-    src = tmp1 if r0.returncode == 0 else mp3_path
-
-    # Passo 1: medir loudness do arquivo (modo análise)
+    # Passo 1: trim de silêncio + medição loudnorm numa passagem única
     r1 = subprocess.run(
-        ["ffmpeg", "-y", "-i", src,
-         "-af", "loudnorm=I=-14:TP=-1:LRA=11:print_format=json",
-         "-f", "null", "-"],
+        ["ffmpeg", "-y", "-i", mp3_path,
+         "-filter_complex",
+         ("[0:a]silenceremove=stop_periods=-1:stop_duration=1.5:stop_threshold=-40dB"
+          ",loudnorm=I=-14:TP=-1:LRA=11:print_format=json[out]"),
+         "-map", "[out]", "-ar", "44100", tmp1],
         capture_output=True, text=True
     )
-    # Extrai JSON do loudnorm (últimas linhas do stderr)
+    src = tmp1 if r1.returncode == 0 and os.path.exists(tmp1) else mp3_path
+
+    # Extrai JSON do loudnorm do stderr do passo 1
     combined = r1.stderr + r1.stdout
     m = re.search(r'\{[^}]+\}', combined, re.DOTALL)
     measured = {}

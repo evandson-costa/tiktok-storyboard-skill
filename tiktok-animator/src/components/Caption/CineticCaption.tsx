@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig, interpolate, Easing } from "remotion";
 
 interface Word {
@@ -55,7 +55,7 @@ export function CineticCaption({
   const effectiveBottomOffset = bottomOffset ?? Math.round(430 * scale);
 
   // Aplica ajuste de gaps em todas as palavras (garante ≤ 0,3 s de pausa visível)
-  const words = adjustGaps(rawWords);
+  const words = useMemo(() => adjustGaps(rawWords), [rawWords]);
 
   // Palavra atualmente falada
   const currentWordIdx = words.findIndex(
@@ -102,19 +102,21 @@ export function CineticCaption({
   const lineWords = words.slice(lineStart, lineEnd + 1);
   const isInGap = currentWordIdx === -1;
 
-  // Contorno forte escalável com a resolução
-  const strokePx = Math.round(effectiveFontSize * 0.04); // ~3 px a 80 px
-  const outline = [
-    `${strokePx}px ${strokePx}px 0 #000`,
-    `-${strokePx}px -${strokePx}px 0 #000`,
-    `${strokePx}px -${strokePx}px 0 #000`,
-    `-${strokePx}px ${strokePx}px 0 #000`,
-    `0 ${strokePx}px 0 #000`,
-    `0 -${strokePx}px 0 #000`,
-    `${strokePx}px 0 0 #000`,
-    `-${strokePx}px 0 0 #000`,
-    `0 0 ${strokePx * 3}px rgba(0,0,0,0.85)`,
-  ].join(", ");
+  // Contorno forte escalável com a resolução — recalcula só quando fontSize muda
+  const outline = useMemo(() => {
+    const sp = Math.round(effectiveFontSize * 0.04);
+    return [
+      `${sp}px ${sp}px 0 #000`,
+      `-${sp}px -${sp}px 0 #000`,
+      `${sp}px -${sp}px 0 #000`,
+      `-${sp}px ${sp}px 0 #000`,
+      `0 ${sp}px 0 #000`,
+      `0 -${sp}px 0 #000`,
+      `${sp}px 0 0 #000`,
+      `-${sp}px 0 0 #000`,
+      `0 0 ${sp * 3}px rgba(0,0,0,0.85)`,
+    ].join(", ");
+  }, [effectiveFontSize]);
 
   return (
     <div

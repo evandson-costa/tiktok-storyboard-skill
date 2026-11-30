@@ -47,7 +47,9 @@ function Carro({ x, z, color, rotation = 0 }: { x: number; z: number; color: str
 }
 
 
-export function Rua() {
+export function Rua({ zeAnimation = "idle" as const }: {
+  zeAnimation?: "idle" | "nodding" | "surprised" | "thinking" | "pointing";
+}) {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
@@ -92,7 +94,7 @@ export function Rua() {
 
         {/* Zé em primeiro plano — rua como cenário atrás */}
         <group position={[0, -0.7, 1.4]}>
-          <Ze posX={0} posY={0} posZ={0} scale={0.82} animation="idle" />
+          <Ze posX={0} posY={0} posZ={0} scale={0.82} animation={zeAnimation} />
         </group>
       </ThreeCanvas>
     </div>

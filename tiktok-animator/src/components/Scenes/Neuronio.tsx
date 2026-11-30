@@ -34,8 +34,8 @@ function Neuronio({ pos, r, color, frame, phase }: {
 }) {
   const pulse = 1 + Math.sin(frame * 0.08 + phase) * 0.18;
   return (
-    <mesh position={pos}>
-      <sphereGeometry args={[r * pulse, 14, 14]} />
+    <mesh position={pos} scale={pulse}>
+      <sphereGeometry args={[r, 14, 14]} />
       <meshToonMaterial color={color} emissive={color} emissiveIntensity={0.4} />
     </mesh>
   );
